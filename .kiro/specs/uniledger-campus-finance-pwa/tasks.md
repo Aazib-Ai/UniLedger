@@ -1,0 +1,357 @@
+# Implementation Plan
+
+- [x] 1. Project Setup and Configuration
+  - [x] 1.1 Initialize Next.js 14+ project with TypeScript and App Router
+    - Create new Next.js project with `create-next-app`
+    - Configure TypeScript strict mode
+    - Set up path aliases (@/ for src)
+    - _Requirements: 1.1, 1.2_
+  - [x] 1.2 Configure PWA with next-pwa
+    - Install and configure next-pwa package
+    - Create manifest.json with UniLedger branding and standalone display mode
+    - Configure service worker for offline caching
+    - _Requirements: 1.1, 1.2_
+  - [x] 1.3 Set up Tailwind CSS with friendly design system
+    - Configure custom colors (cyan #49cbeb, mint #4ade80, pink #f472b6, amber #fbbf24)
+    - Add custom border-radius tokens (rounded-2xl, rounded-3xl)
+    - Configure Geist Sans font with tight letter-spacing
+    - Add soft shadow utilities
+    - _Requirements: 1.5, 11.1, 11.2, 11.4, 11.5, 11.6_
+  - [x] 1.4 Install and configure Shadcn/UI with rounded theme
+    - Initialize Shadcn/UI
+    - Customize component defaults for heavy rounding
+    - _Requirements: 11.1, 11.2_
+  - [x] 1.5 Set up Zustand store structure
+    - Create store slices for auth, groups, expenses, campaigns
+    - Configure persistence middleware
+    - _Requirements: 12.4, 12.5_
+  - [x] 1.6 Configure Supabase client
+    - Install @supabase/supabase-js
+    - Create Supabase client with environment variables
+    - Set up auth helpers for Next.js
+    - _Requirements: 2.1, 2.2_
+  - [x] 1.7 Configure Cloudflare R2 client
+    - Install AWS SDK for S3-compatible API
+    - Create R2 upload utility functions
+    - _Requirements: 8.1, 12.6_
+
+- [ ] 2. Database Schema and Migrations
+  - [ ] 2.1 Create Supabase migration for profiles table
+    - Define profiles table with id, email, first_name, last_name, avatar_url
+    - Set up RLS policies for user data access
+    - _Requirements: 2.1_
+  - [ ] 2.2 Create Supabase migration for groups and group_members tables
+    - Define groups table with invite_code unique constraint
+    - Define group_members table with role enum
+    - Set up RLS policies for group access
+    - _Requirements: 3.1, 3.2, 3.4, 3.5_
+  - [ ] 2.3 Create Supabase migration for expenses and expense_splits tables
+    - Define expenses table with split_type enum
+    - Define expense_splits table with settled boolean
+    - Set up RLS policies for expense access within groups
+    - _Requirements: 5.1, 5.2, 5.3_
+  - [ ] 2.4 Create Supabase migration for campaigns and campaign_participants tables
+    - Define campaigns table with invite_token and last_nudge_at
+    - Define campaign_participants table with status enum
+    - Set up RLS policies for campaign access
+    - _Requirements: 6.1, 6.3, 7.3, 7.4_
+
+- [ ] 3. Core Layout Components
+  - [ ] 3.1 Create MobileContainer component
+    - Implement max-width 430px centering for desktop
+    - Full-width on mobile viewports
+    - Apply background colors for light/dark modes
+    - _Requirements: 1.3, 1.4, 11.4, 11.5_
+  - [ ] 3.2 Create BottomNavigation component
+    - Implement floating rounded-full navigation bar
+    - Add Home, Groups, Profile tabs with Lucide icons
+    - Implement active state with cyan highlight
+    - Apply soft shadow styling
+    - _Requirements: 10.1, 10.2, 10.3, 10.4_
+  - [ ] 3.3 Write property test for navigation tab behavior
+    - **Property 19: Navigation Tab Behavior**
+    - **Validates: Requirements 10.3, 10.4**
+  - [ ] 3.4 Create AppLayout component
+    - Combine MobileContainer with BottomNavigation
+    - Handle scroll position preservation between tabs
+    - _Requirements: 10.5_
+
+- [ ] 4. Design System Components
+  - [ ] 4.1 Create StatusPill component
+    - Implement unpaid (red), pending (amber + pulse), verified (mint) variants
+    - Apply rounded-full styling
+    - _Requirements: 11.3_
+  - [ ] 4.2 Write property test for status pill styling
+    - **Property 20: Design System Styling Consistency**
+    - **Validates: Requirements 11.1, 11.2, 11.3, 11.6**
+  - [ ] 4.3 Create FriendlyCard component
+    - Implement rounded-3xl card with soft shadow
+    - Support light/dark mode surface colors
+    - _Requirements: 11.1, 11.4, 11.5_
+  - [ ] 4.4 Create FilterPills component
+    - Implement horizontally scrollable pill row
+    - Active/inactive state styling
+    - _Requirements: 4.5_
+  - [ ] 4.5 Create NetWorthCard component
+    - Implement black accent card with white text
+    - Display total owed and total owed to user
+    - _Requirements: 4.2_
+
+- [ ] 5. Authentication Flow
+  - [ ] 5.1 Create auth utility functions
+    - Implement signUp, signIn, signOut, resetPassword functions
+    - Handle session management
+    - _Requirements: 2.1, 2.2, 2.3, 2.5_
+  - [ ] 5.2 Write property test for auth error message safety
+    - **Property 4: Authentication Error Message Safety**
+    - **Validates: Requirements 2.4**
+  - [ ] 5.3 Create LoginPage component
+    - Implement email/password form with friendly styling
+    - Display generic error messages on failure
+    - _Requirements: 2.2, 2.4_
+  - [ ] 5.4 Create SignUpPage component
+    - Implement registration form with first_name, last_name, email, password
+    - Create profile record on successful signup
+    - _Requirements: 2.1_
+  - [ ] 5.5 Create auth middleware for protected routes
+    - Redirect unauthenticated users to login
+    - Preserve intended destination for post-login redirect
+    - _Requirements: 2.2_
+
+- [ ] 6. Checkpoint - Ensure all tests pass
+  - Ensure all tests pass, ask the user if questions arise.
+
+- [ ] 7. Group Management
+  - [ ] 7.1 Create invite code generator utility
+    - Generate 6-character alphanumeric codes
+    - Ensure uniqueness check against existing codes
+    - _Requirements: 3.1_
+  - [ ]* 7.2 Write property test for invite code format
+    - **Property 1: Invite Code Format Validity**
+    - **Validates: Requirements 3.1**
+  - [ ] 7.3 Create group service functions
+    - Implement createGroup with admin role assignment
+    - Implement joinGroup with member role assignment
+    - Implement getGroupsByUser
+    - _Requirements: 3.1, 3.4, 3.5_
+  - [ ]* 7.4 Write property test for role assignment
+    - **Property 3: Role Assignment Consistency**
+    - **Validates: Requirements 3.4, 3.5**
+  - [ ]* 7.5 Write property test for invalid invite code handling
+    - **Property 2: Invalid Invite Code Rejection**
+    - **Validates: Requirements 3.3**
+  - [ ] 7.6 Create GroupsListPage component
+    - Display user's groups with friendly cards
+    - Add "Create Group" and "Join Group" buttons
+    - _Requirements: 3.1, 3.2_
+  - [ ] 7.7 Create CreateGroupModal component
+    - Form for group name input
+    - Display generated invite code on success
+    - _Requirements: 3.1_
+  - [ ] 7.8 Create JoinGroupModal component
+    - Form for invite code input
+    - Display error for invalid codes
+    - _Requirements: 3.2, 3.3_
+
+- [ ] 8. Dashboard (Home) Page
+  - [ ] 8.1 Create dashboard data fetching functions
+    - Fetch user's net balance across all groups
+    - Fetch active campaigns user participates in
+    - Fetch recent ledger activity
+    - _Requirements: 4.2, 4.3, 4.4_
+  - [ ] 8.2 Create HomePage component
+    - Display personalized greeting with wave emoji
+    - Integrate NetWorthCard component
+    - Display FilterPills for Urgent/Recent toggle
+    - Display activity feed
+    - _Requirements: 4.1, 4.2, 4.5, 4.6_
+
+- [ ] 9. Ledger Mode (Expense Tracking)
+  - [ ] 9.1 Create balance calculation utilities
+    - Implement calculateNetBalances function
+    - Implement formatBalanceDisplay function
+    - _Requirements: 5.4, 5.5, 5.6_
+  - [ ]* 9.2 Write property test for net balance conservation
+    - **Property 6: Net Balance Conservation**
+    - **Validates: Requirements 5.4**
+  - [ ]* 9.3 Write property test for balance display formatting
+    - **Property 7: Balance Display Formatting**
+    - **Validates: Requirements 5.5, 5.6**
+  - [ ] 9.4 Create expense split calculation utilities
+    - Implement equal split calculation with remainder handling
+    - Implement custom split validation
+    - _Requirements: 5.2, 5.3_
+  - [ ]* 9.5 Write property test for equal split accuracy
+    - **Property 5: Equal Split Calculation Accuracy**
+    - **Validates: Requirements 5.2**
+  - [ ] 9.6 Create expense service functions
+    - Implement createExpense with splits
+    - Implement getExpensesByGroup (reverse chronological)
+    - _Requirements: 5.1, 5.7_
+  - [ ]* 9.7 Write property test for expense ordering
+    - **Property 8: Expense Chronological Ordering**
+    - **Validates: Requirements 5.7**
+  - [ ] 9.8 Create LedgerView component
+    - Display expense list with payer and split info
+    - Display per-user balance cards
+    - _Requirements: 5.4, 5.5, 5.6, 5.7_
+  - [ ] 9.9 Create AddExpenseModal component
+    - Form for amount, description, split type
+    - Participant selection for custom splits
+    - _Requirements: 5.1, 5.2, 5.3_
+
+- [ ] 10. Checkpoint - Ensure all tests pass
+  - Ensure all tests pass, ask the user if questions arise.
+
+- [ ] 11. Campaign Mode (Collections)
+  - [ ] 11.1 Create campaign service functions
+    - Implement createCampaign with admin authorization check
+    - Implement getCampaignsByGroup
+    - Implement getCampaignParticipants
+    - _Requirements: 6.1, 6.2, 6.3_
+  - [ ]* 11.2 Write property test for campaign authorization
+    - **Property 9: Campaign Creation Authorization**
+    - **Validates: Requirements 6.2**
+  - [ ]* 11.3 Write property test for participant initialization
+    - **Property 10: Campaign Participant Initialization**
+    - **Validates: Requirements 6.3**
+  - [ ] 11.4 Create CampaignView component
+    - Display progress chart (collected vs target)
+    - Display participant list grouped by status
+    - _Requirements: 6.4, 6.5, 7.5_
+  - [ ]* 11.5 Write property test for participant list rendering
+    - **Property 11: Participant List Rendering Completeness**
+    - **Validates: Requirements 6.5**
+  - [ ]* 11.6 Write property test for participant status grouping
+    - **Property 14: Participant Status Grouping**
+    - **Validates: Requirements 7.5**
+  - [ ] 11.7 Create ProgressChart component
+    - Circular or bar progress visualization
+    - Display collected/target amounts
+    - _Requirements: 6.4_
+  - [ ] 11.8 Create ParticipantListItem component
+    - Display avatar, name, email, status pill
+    - Tap handler for admin verification flow
+    - _Requirements: 6.5_
+  - [ ] 11.9 Create CreateCampaignModal component
+    - Form for title, target amount, optional deadline
+    - Admin-only access
+    - _Requirements: 6.1_
+
+- [ ] 12. Participant Management
+  - [ ] 12.1 Create CSV parsing utility
+    - Parse CSV with email column
+    - Validate email formats
+    - Return success/skipped counts
+    - _Requirements: 7.1, 7.2_
+  - [ ]* 12.2 Write property test for CSV parsing
+    - **Property 12: CSV Parsing Validity**
+    - **Validates: Requirements 7.1, 7.2**
+  - [ ] 12.3 Create participant service functions
+    - Implement bulkAddParticipants from CSV
+    - Implement addParticipantByInviteLink
+    - _Requirements: 7.1, 7.4_
+  - [ ]* 12.4 Write property test for invite link join status
+    - **Property 13: Campaign Invite Link Join Status**
+    - **Validates: Requirements 7.4**
+  - [ ] 12.5 Create CSVImportModal component
+    - File upload with drag-and-drop
+    - Display import results (success/skipped counts)
+    - _Requirements: 7.1, 7.2_
+  - [ ] 12.6 Create campaign invite link page
+    - Handle invite token from URL
+    - Add user as participant with unpaid status
+    - _Requirements: 7.3, 7.4_
+
+- [ ] 13. Payment Proof and Verification
+  - [ ] 13.1 Create R2 upload service
+    - Implement uploadProofImage function
+    - Return public URL for stored image
+    - _Requirements: 8.1, 12.6_
+  - [ ] 13.2 Create proof upload service functions
+    - Implement uploadProof with status transition to pending
+    - Store proof URL in campaign_participants
+    - _Requirements: 8.1, 8.2_
+  - [ ]* 13.3 Write property test for proof upload status transition
+    - **Property 15: Proof Upload Status Transition**
+    - **Validates: Requirements 8.2**
+  - [ ] 13.4 Create verification service functions
+    - Implement acceptProof with status transition to verified
+    - Implement rejectProof with reason and status reset
+    - _Requirements: 8.4, 8.5_
+  - [ ]* 13.5 Write property test for verification status transitions
+    - **Property 16: Verification Status Transitions**
+    - **Validates: Requirements 8.4, 8.5**
+  - [ ] 13.6 Create ProofUploadModal component
+    - Image upload with preview
+    - Submit button to upload proof
+    - _Requirements: 8.1, 8.2_
+  - [ ] 13.7 Create VerifyProofModal component
+    - Display uploaded screenshot
+    - Accept button (mint) and Reject button (red)
+    - Mandatory reason input for rejection
+    - _Requirements: 8.3, 8.4, 8.5_
+
+- [ ] 14. Checkpoint - Ensure all tests pass
+  - Ensure all tests pass, ask the user if questions arise.
+
+- [ ] 15. Admin Features (Nudge and Export)
+  - [ ] 15.1 Create nudge service functions
+    - Implement sendNudge to unpaid participants
+    - Implement cooldown check (24 hours)
+    - Update last_nudge_at timestamp
+    - _Requirements: 9.1, 9.2_
+  - [ ]* 15.2 Write property test for nudge targeting and cooldown
+    - **Property 17: Nudge Targeting and Cooldown**
+    - **Validates: Requirements 9.1, 9.2**
+  - [ ] 15.3 Create CSV export utility
+    - Generate CSV with name, email, status columns
+    - Trigger file download
+    - _Requirements: 9.4, 9.5_
+  - [ ]* 15.4 Write property test for CSV export content
+    - **Property 18: CSV Export Content Completeness**
+    - **Validates: Requirements 9.4**
+  - [ ] 15.5 Create NudgeButton component
+    - Display cooldown timer when active
+    - Disable during cooldown period
+    - _Requirements: 9.1, 9.2, 9.3_
+  - [ ] 15.6 Create ExportButton component
+    - Trigger CSV generation and download
+    - _Requirements: 9.4, 9.5_
+
+- [ ] 16. Data Serialization and Offline Support
+  - [ ] 16.1 Create type serialization utilities
+    - Implement toJSON and fromJSON for all data types
+    - Handle Date serialization
+    - _Requirements: 12.1, 12.2, 12.3_
+  - [ ]* 16.2 Write property test for serialization round-trip
+    - **Property 21: Data Serialization Round-Trip**
+    - **Validates: Requirements 12.1, 12.2, 12.3**
+  - [ ] 16.3 Create offline queue in IndexedDB
+    - Queue failed operations for retry
+    - Process queue on reconnection
+    - _Requirements: 12.4, 12.5_
+  - [ ] 16.4 Create connection status indicator
+    - Display offline toast notification
+    - Show sync status on reconnection
+    - _Requirements: 12.4, 12.5_
+
+- [ ] 17. Profile Page
+  - [ ] 17.1 Create ProfilePage component
+    - Display user info (name, email, avatar)
+    - Sign out button
+    - Theme toggle (light/dark)
+    - _Requirements: 2.5, 11.4, 11.5_
+
+- [ ] 18. Group Detail Page with Tab Switching
+  - [ ] 18.1 Create GroupDetailPage component
+    - Implement pill-shaped tab switcher (Ledger/Campaigns)
+    - Integrate LedgerView and CampaignView
+    - _Requirements: 5.1, 6.1_
+  - [ ] 18.2 Create TabSwitcher component
+    - Rounded-full pill tabs
+    - Active state with cyan highlight
+    - _Requirements: 11.2, 11.6_
+
+- [ ] 19. Final Checkpoint - Ensure all tests pass
+  - Ensure all tests pass, ask the user if questions arise.
